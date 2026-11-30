@@ -13,6 +13,7 @@
 var SHEET_SEWA = 'Sewa Kamera';
 var SHEET_FOTO = 'Jasa Foto';
 var SHEET_PROMO = 'Kode Promo';
+var SHEET_PAKET_KHUSUS = 'Paket Khusus';
 var TIMEZONE = 'Asia/Jakarta';
 
 var SEWA_HEADERS = [
@@ -38,11 +39,18 @@ var PROMO_HEADERS = [
   'Kuota Pakai', 'Terpakai', 'Keterangan'
 ];
 
+var PAKET_KHUSUS_HEADERS = [
+  'Kode Paket', 'Aktif', 'Nama Paket', 'Harga (Rp)', 'Durasi',
+  'Spot Foto', 'Edit Foto', 'Fasilitas', 'Deskripsi', 'Badge',
+  'Berlaku Sampai', 'Kuota Pakai', 'Terpakai'
+];
+
 function setupSheetsAndTables() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ensureTab_(ss, SHEET_SEWA, SEWA_HEADERS, 18);
   ensureTab_(ss, SHEET_FOTO, FOTO_HEADERS, 17);
   ensureTab_(ss, SHEET_PROMO, PROMO_HEADERS, -1);
+  ensureTab_(ss, SHEET_PAKET_KHUSUS, PAKET_KHUSUS_HEADERS, -1);
 }
 
 function setupTriggers() {

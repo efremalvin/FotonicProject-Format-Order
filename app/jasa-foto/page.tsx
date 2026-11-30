@@ -25,17 +25,30 @@ import {
   Lock,
   ArrowDown,
   Tag,
-  X
+  X,
+  KeyRound
 } from 'lucide-react';
-import { FOTO_CATEGORIES, FOTO_PACKAGES, FOTO_BOOKING_RULES } from '@/data/fotoPricelist';
+import { FOTO_CATEGORIES, FOTO_PACKAGES, FOTO_BOOKING_RULES, FotoPackage } from '@/data/fotoPricelist';
 import { generateFotoWhatsAppUrl, formatRupiah, ADMIN_WHATSAPP_DISPLAY } from '@/lib/whatsapp';
-import { submitOrderToSheet, validatePromoCode, PromoValidationResponse } from '@/lib/googleSheets';
+import {
+  submitOrderToSheet,
+  validatePromoCode,
+  validateSpecialPackageCode,
+  PromoValidationResponse,
+} from '@/lib/googleSheets';
 
 export default function JasaFotoPage() {
   // Category & package (must select main package first)
-  const [selectedCategory, setSelectedCategory] = useState<'Single Packet' | 'Group / Family' | 'Seminar & Sidang'>('Single Packet');
+  const [selectedCategory, setSelectedCategory] = useState<'Single Packet' | 'Group / Family' | 'Seminar & Sidang' | 'Paket Khusus'>('Single Packet');
   const [selectedPackageId, setSelectedPackageId] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Special package (Paket Khusus via code)
+  const [specialCodeInput, setSpecialCodeInput] = useState('');
+  const [specialPackage, setSpecialPackage] = useState<FotoPackage | null>(null);
+  const [specialCode, setSpecialCode] = useState('');
+  const [specialLoading, setSpecialLoading] = useState(false);
+  const [specialError, setSpecialError] = useState<string | null>(null);
 
   // Promo code states
   const [promoInput, setPromoInput] = useState('');
@@ -94,7 +107,10 @@ export default function JasaFotoPage() {
   };
 
   // Calculations
-  const currentPackage = FOTO_PACKAGES.find(p => p.id === selectedPackageId) || null;
+  const isSpecialCategory = selectedCategory === 'Paket Khusus';
+  const currentPackage = isSpecialCategory
+    ? specialPackage
+    : (FOTO_PACKAGES.find(p => p.id === selectedPackageId) || null);
   const isPackageReady = Boolean(currentPackage);
   const basePrice = currentPackage ? currentPackage.price : 0;
 
@@ -105,7 +121,7 @@ export default function JasaFotoPage() {
   const addonsTotal = extra1Total + extra5Total + expressTotal;
 
   const subtotalHarga = currentPackage ? basePrice + addonsTotal : 0;
-  const promoDiscount = appliedPromo?.valid && appliedPromo.discountAmount
+  const promoDiscount = !isSpecialCategory && appliedPromo?.valid && appliedPromo.discountAmount
     ? Math.min(appliedPromo.discountAmount, subtotalHarga)
     : 0;
   const grandTotal = Math.max(0, subtotalHarga - promoDiscount);
@@ -127,11 +143,45 @@ export default function JasaFotoPage() {
     activeAddOnsList.push({ name: 'Express Edit (One Day Service 1x24 Jam)', price: 50000 });
   }
 
-  const handleCategoryChange = (cat: 'Single Packet' | 'Group / Family' | 'Seminar & Sidang') => {
+  const handleCategoryChange = (cat: 'Single Packet' | 'Group / Family' | 'Seminar & Sidang' | 'Paket Khusus') => {
     setSelectedCategory(cat);
     setSelectedPackageId('');
+    setSpecialPackage(null);
+    setSpecialCode('');
+    setSpecialError(null);
     setAppliedPromo(null);
     setPromoError(null);
+  };
+
+  const handleCheckSpecialCode = async () => {
+    if (!specialCodeInput.trim()) {
+      setSpecialError('Masukkan kode paket khusus terlebih dahulu.');
+      return;
+    }
+    setSpecialLoading(true);
+    setSpecialError(null);
+    const res = await validateSpecialPackageCode(specialCodeInput.trim());
+    setSpecialLoading(false);
+    if (res.valid && res.package && res.code) {
+      setSpecialPackage(res.package);
+      setSpecialCode(res.code);
+      setSpecialError(null);
+      setAppliedPromo(null);
+      setPromoInput('');
+      setPromoError(null);
+      showToast(`Paket Khusus "${res.package.name}" berhasil dimuat!`);
+    } else {
+      setSpecialPackage(null);
+      setSpecialCode('');
+      setSpecialError(res.message || 'Kode paket khusus tidak ditemukan.');
+    }
+  };
+
+  const handleClearSpecialCode = () => {
+    setSpecialPackage(null);
+    setSpecialCode('');
+    setSpecialCodeInput('');
+    setSpecialError(null);
   };
 
   const handleApplyPromo = async () => {
@@ -204,8 +254,9 @@ export default function JasaFotoPage() {
       whatsapp: whatsapp || '-',
       kampus,
       paketId: currentPackage.id,
+      specialPackageCode: isSpecialCategory ? specialCode : undefined,
       paketKategori: currentPackage.category,
-      paketNama: currentPackage.name,
+      paketNama: isSpecialCategory ? `[${specialCode}] ${currentPackage.name}` : currentPackage.name,
       addOnsText,
       tanggalSesi,
       jamSesi,
@@ -214,7 +265,7 @@ export default function JasaFotoPage() {
       jumlahOrang: jumlahOrang || 'Wisudawan & Pendamping',
       catatanKhusus: catatanKhusus || '-',
       subtotalHarga,
-      kodePromo: appliedPromo?.valid ? appliedPromo.code : undefined,
+      kodePromo: !isSpecialCategory && appliedPromo?.valid ? appliedPromo.code : undefined,
       potonganPromo: promoDiscount,
       totalHarga: grandTotal,
       skemaBayar: paymentText,
@@ -225,7 +276,7 @@ export default function JasaFotoPage() {
       nama,
       whatsapp,
       kampus,
-      paketNama: currentPackage.name,
+      paketNama: isSpecialCategory ? `${currentPackage.name} (Kode: ${specialCode})` : currentPackage.name,
       paketKategori: currentPackage.category,
       paketHarga: currentPackage.price,
       durasi: currentPackage.duration,
@@ -233,7 +284,7 @@ export default function JasaFotoPage() {
       editFoto: `Edit ${currentPackage.editedPhotos} Foto Pilihan`,
       fasilitas: currentPackage.includes,
       addOns: activeAddOnsList,
-      kodePromo: appliedPromo?.valid ? appliedPromo.code : undefined,
+      kodePromo: !isSpecialCategory && appliedPromo?.valid ? appliedPromo.code : undefined,
       potonganPromo: promoDiscount,
       totalHarga: grandTotal,
       skemaBayar: paymentText,
@@ -313,6 +364,10 @@ ${addOnListText}
       setCatatanKhusus('');
       setSelectedCategory('Single Packet');
       setSelectedPackageId('');
+      setSpecialCodeInput('');
+      setSpecialPackage(null);
+      setSpecialCode('');
+      setSpecialError(null);
       setCinematicReels(false);
       setExtraEdit1Count(0);
       setExtraEdit5Count(0);
@@ -361,7 +416,7 @@ ${addOnListText}
               <label className="block text-[11px] font-semibold text-stone-300 uppercase tracking-wider mb-2">
                 Kategori Layanan <span className="text-rose-400">*</span>
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {FOTO_CATEGORIES.map(cat => {
                   const isActive = selectedCategory === cat.id;
                   return (
@@ -379,6 +434,7 @@ ${addOnListText}
                         {cat.id === 'Single Packet' && <User className="w-3.5 h-3.5 text-[#e5b869] shrink-0" />}
                         {cat.id === 'Group / Family' && <Users className="w-3.5 h-3.5 text-[#e5b869] shrink-0" />}
                         {cat.id === 'Seminar & Sidang' && <Award className="w-3.5 h-3.5 text-[#e5b869] shrink-0" />}
+                        {cat.id === 'Paket Khusus' && <KeyRound className="w-3.5 h-3.5 text-[#e5b869] shrink-0" />}
                         <span className="truncate">{cat.title}</span>
                       </div>
                       <p className="text-[10px] text-stone-400 mt-0.5 line-clamp-1">{cat.subtitle}</p>
@@ -388,11 +444,97 @@ ${addOnListText}
               </div>
             </div>
 
-            {/* Packages List */}
+            {/* Packages List or Paket Khusus Code Input */}
             <div className="space-y-2.5">
-              <label className="block text-[11px] font-semibold text-stone-300 uppercase tracking-wider mb-1.5">
-                Pilihan Paket dalam Kategori {selectedCategory} <span className="text-rose-400">*</span>
-              </label>
+              {isSpecialCategory ? (
+                <div className="space-y-3">
+                  <label className="block text-[11px] font-semibold text-stone-300 uppercase tracking-wider">
+                    Masukkan Kode Paket Khusus <span className="text-rose-400">*</span>
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      disabled={Boolean(specialPackage)}
+                      value={specialCodeInput}
+                      onChange={(e) => {
+                        setSpecialCodeInput(e.target.value.toUpperCase());
+                        if (specialError) setSpecialError(null);
+                      }}
+                      placeholder="Contoh: VIPWISUDA"
+                      className="flex-1 min-w-0 px-3 py-2.5 bg-stone-950 border border-stone-800 rounded-md text-xs sm:text-sm text-white uppercase placeholder:normal-case focus:outline-none focus:border-[#d6a85a] disabled:opacity-60"
+                    />
+                    {specialPackage ? (
+                      <button
+                        type="button"
+                        onClick={handleClearSpecialCode}
+                        className="px-3.5 py-2.5 rounded-md bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold flex items-center gap-1 shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Ganti Kode</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={specialLoading || !specialCodeInput.trim()}
+                        onClick={handleCheckSpecialCode}
+                        className="px-4 py-2.5 rounded-md bg-[#d6a85a] hover:brightness-105 text-stone-950 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed transition-all shrink-0"
+                      >
+                        {specialLoading ? 'Mengecek...' : 'Cek Paket'}
+                      </button>
+                    )}
+                  </div>
+                  {specialError && <p className="text-xs text-rose-400">{specialError}</p>}
+
+                  {specialPackage && (
+                    <div className="p-3.5 sm:p-4 rounded-md border border-[#d6a85a] bg-[#d6a85a]/10 ring-1 ring-[#d6a85a]/35">
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                          <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full border border-[#d6a85a] bg-[#d6a85a] mt-0.5 flex items-center justify-center shrink-0">
+                            <Check className="w-3 h-3 text-stone-950 stroke-[3]" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-bold text-xs sm:text-sm text-white">{specialPackage.name}</span>
+                              <span className="text-[10px] px-2 py-0.2 rounded bg-[#d6a85a]/15 border border-[#d6a85a]/30 text-[#f0cf8e] font-medium font-mono">
+                                {specialCode}
+                              </span>
+                              {specialPackage.badge && (
+                                <span className="text-[10px] px-2 py-0.2 rounded bg-[#d6a85a]/15 border border-[#d6a85a]/30 text-[#f0cf8e] font-medium">
+                                  {specialPackage.badge}
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-1.5 flex-wrap my-1.5">
+                              <span className="text-[10px] sm:text-[11px] bg-stone-900 border border-stone-800 text-stone-300 px-2 py-0.5 rounded-md font-medium">
+                                ⏱️ {specialPackage.duration}
+                              </span>
+                              <span className="text-[10px] sm:text-[11px] bg-stone-900 border border-stone-800 text-stone-300 px-2 py-0.5 rounded-md font-medium">
+                                📍 {specialPackage.spots}
+                              </span>
+                              <span className="text-[10px] sm:text-[11px] bg-[#d6a85a]/15 border border-[#d6a85a]/30 text-[#f0cf8e] px-2 py-0.5 rounded-md font-medium">
+                                🎨 Edit {specialPackage.editedPhotos} Foto
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-stone-300 leading-relaxed">{specialPackage.description}</p>
+                            <p className="text-[10px] text-stone-400 mt-1">
+                              Fasilitas: {specialPackage.includes.join(', ')}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className="font-extrabold text-xs sm:text-base text-[#e5b869] font-mono">
+                            {formatRupiah(specialPackage.price)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <label className="block text-[11px] font-semibold text-stone-300 uppercase tracking-wider mb-1.5">
+                    Pilihan Paket dalam Kategori {selectedCategory} <span className="text-rose-400">*</span>
+                  </label>
 
               {filteredPackages.map(pkg => {
                 const isSelected = pkg.id === selectedPackageId;
@@ -450,6 +592,8 @@ ${addOnListText}
                   </div>
                 );
               })}
+                </>
+              )}
             </div>
 
             {/* Inclusions Box - Clean & Responsive */}
@@ -929,49 +1073,57 @@ ${addOnListText}
               </div>
             </div>
 
-            {/* Kode Promo Input */}
+            {/* Kode Promo Input (Disabled for Paket Khusus) */}
             <div className="mb-3.5">
               <label className="block text-[11px] font-bold text-stone-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
                 <Tag className="w-3.5 h-3.5 text-[#e5b869]" />
                 <span>Kode Promo (Opsional)</span>
               </label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  disabled={!isPackageReady || Boolean(appliedPromo?.valid)}
-                  value={promoInput}
-                  onChange={(e) => {
-                    setPromoInput(e.target.value.toUpperCase());
-                    if (promoError) setPromoError(null);
-                  }}
-                  placeholder={isPackageReady ? 'Masukkan kode promo' : 'Pilih paket utama dulu'}
-                  className="flex-1 min-w-0 px-3 py-2 bg-stone-950 border border-stone-800 rounded-md text-xs text-white uppercase placeholder:normal-case focus:outline-none focus:border-[#d6a85a] disabled:opacity-45"
-                />
-                {appliedPromo?.valid ? (
-                  <button
-                    type="button"
-                    onClick={handleClearPromo}
-                    className="px-3 py-2 rounded-md bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold flex items-center gap-1 shrink-0"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    <span>Hapus</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={!isPackageReady || promoLoading || !promoInput.trim()}
-                    onClick={handleApplyPromo}
-                    className="px-3.5 py-2 rounded-md bg-[#d6a85a]/20 hover:bg-[#d6a85a] text-[#e5b869] hover:text-stone-950 border border-[#d6a85a]/40 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold transition-colors shrink-0"
-                  >
-                    {promoLoading ? 'Cek...' : 'Pakai'}
-                  </button>
-                )}
-              </div>
-              {promoError && <p className="mt-1 text-[11px] text-rose-400">{promoError}</p>}
-              {appliedPromo?.valid && (
-                <p className="mt-1 text-[11px] text-emerald-400">
-                  ✓ {appliedPromo.description} (Hemat {formatRupiah(promoDiscount)})
+              {isSpecialCategory ? (
+                <p className="text-[11px] text-stone-400 px-3 py-2 bg-stone-950 border border-stone-800 rounded-md">
+                  Paket Khusus tidak dapat digabung dengan Kode Promo.
                 </p>
+              ) : (
+                <>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      disabled={!isPackageReady || Boolean(appliedPromo?.valid)}
+                      value={promoInput}
+                      onChange={(e) => {
+                        setPromoInput(e.target.value.toUpperCase());
+                        if (promoError) setPromoError(null);
+                      }}
+                      placeholder={isPackageReady ? 'Masukkan kode promo' : 'Pilih paket utama dulu'}
+                      className="flex-1 min-w-0 px-3 py-2 bg-stone-950 border border-stone-800 rounded-md text-xs text-white uppercase placeholder:normal-case focus:outline-none focus:border-[#d6a85a] disabled:opacity-45"
+                    />
+                    {appliedPromo?.valid ? (
+                      <button
+                        type="button"
+                        onClick={handleClearPromo}
+                        className="px-3 py-2 rounded-md bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold flex items-center gap-1 shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Hapus</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!isPackageReady || promoLoading || !promoInput.trim()}
+                        onClick={handleApplyPromo}
+                        className="px-3.5 py-2 rounded-md bg-[#d6a85a]/20 hover:bg-[#d6a85a] text-[#e5b869] hover:text-stone-950 border border-[#d6a85a]/40 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold transition-colors shrink-0"
+                      >
+                        {promoLoading ? 'Cek...' : 'Pakai'}
+                      </button>
+                    )}
+                  </div>
+                  {promoError && <p className="mt-1 text-[11px] text-rose-400">{promoError}</p>}
+                  {appliedPromo?.valid && (
+                    <p className="mt-1 text-[11px] text-emerald-400">
+                      ✓ {appliedPromo.description} (Hemat {formatRupiah(promoDiscount)})
+                    </p>
+                  )}
+                </>
               )}
             </div>
 

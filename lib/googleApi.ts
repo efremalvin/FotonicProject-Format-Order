@@ -139,6 +139,53 @@ export const PROMO_HEADERS = [
   'Keterangan',
 ];
 
+export const PAKET_KHUSUS_HEADERS = [
+  'Kode Paket',
+  'Aktif',
+  'Nama Paket',
+  'Harga (Rp)',
+  'Durasi',
+  'Spot Foto',
+  'Edit Foto',
+  'Fasilitas',
+  'Deskripsi',
+  'Badge',
+  'Berlaku Sampai',
+  'Kuota Pakai',
+  'Terpakai',
+];
+
+export function parseIndoNumber(val: string | undefined): number {
+  if (!val) return 0;
+  let s = String(val).trim().replace(/Rp|IDR|%|\s/gi, '');
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+    s = s.replace(/\./g, '').replace(',', '.');
+  } else if (/^\d+(,\d+)$/.test(s)) {
+    s = s.replace(',', '.');
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+    s = s.replace(/\./g, '');
+  } else {
+    s = s.replace(/[^\d.-]/g, '');
+  }
+  const n = Number(s);
+  return Number.isFinite(n) ? n : 0;
+}
+
+export function normalizeExpiryDate(val: string | undefined): string {
+  const s = String(val || '').trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if (dmy) {
+    return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+  }
+  return '';
+}
+
+export function getTodayWib(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+}
+
 interface SheetMeta {
   properties: {
     sheetId: number;
@@ -162,6 +209,7 @@ export async function ensureOrderSheetsExist(config: GoogleConfig, token: string
     { title: 'Sewa Kamera', headers: SEWA_HEADERS, statusColIdx: 17 },
     { title: 'Jasa Foto', headers: FOTO_HEADERS, statusColIdx: 16 },
     { title: 'Kode Promo', headers: PROMO_HEADERS, statusColIdx: -1 },
+    { title: 'Paket Khusus', headers: PAKET_KHUSUS_HEADERS, statusColIdx: -1 },
   ];
 
   const requests: Record<string, unknown>[] = [];
@@ -260,7 +308,39 @@ export async function ensureOrderSheetsExist(config: GoogleConfig, token: string
                       'Contoh promo Sewa Kamera: Potongan Rp 20.000 khusus Paket Komplit min. > Rp 50.000',
                     ],
                   ]
-                : [tab.headers],
+                : tab.title === 'Paket Khusus'
+                  ? [
+                      tab.headers,
+                      [
+                        'VIPWISUDA',
+                        'TIDAK',
+                        'Wisuda VIP Custom',
+                        250000,
+                        '90 Menit',
+                        '4 Spot Foto',
+                        20,
+                        'All Files RAW & JPG via Google Drive',
+                        'Contoh Paket Khusus Jasa Foto berbasis kode. Ubah Aktif ke YA untuk mengaktifkan.',
+                        'Exclusive',
+                        '',
+                        0,
+                        0,
+                      ],
+                    ]
+                  : tab.title === 'Paket Khusus'
+            ? [
+                {
+                  setDataValidation: {
+                    range: { sheetId, startRowIndex: 1, endRowIndex: 500, startColumnIndex: 1, endColumnIndex: 2 },
+                    rule: {
+                      condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: 'YA' }, { userEnteredValue: 'TIDAK' }] },
+                      showCustomUi: true,
+                      strict: false,
+                    },
+                  },
+                },
+              ]
+            : [tab.headers],
           }),
         }
       );
@@ -308,7 +388,20 @@ export async function ensureOrderSheetsExist(config: GoogleConfig, token: string
                 },
               },
             ]
-          : [
+          : tab.title === 'Paket Khusus'
+            ? [
+                {
+                  setDataValidation: {
+                    range: { sheetId, startRowIndex: 1, endRowIndex: 500, startColumnIndex: 1, endColumnIndex: 2 },
+                    rule: {
+                      condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: 'YA' }, { userEnteredValue: 'TIDAK' }] },
+                      showCustomUi: true,
+                      strict: false,
+                    },
+                  },
+                },
+              ]
+            : [
               {
                 setDataValidation: {
                   range: { sheetId, startRowIndex: 1, endRowIndex: 500, startColumnIndex: 1, endColumnIndex: 2 },

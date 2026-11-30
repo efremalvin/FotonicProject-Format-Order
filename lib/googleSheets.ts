@@ -31,6 +31,7 @@ export interface FotoOrderPayload {
   whatsapp: string;
   kampus: string;
   paketId?: string;
+  specialPackageCode?: string;
   paketKategori: string;
   paketNama: string;
   addOnsText: string;
@@ -76,6 +77,38 @@ export async function validatePromoCode(payload: PromoValidationRequest): Promis
     return data;
   } catch {
     return { valid: false, message: 'Gagal memvalidasi kode promo. Coba lagi.' };
+  }
+}
+
+export interface SpecialPackageValidationResponse {
+  valid: boolean;
+  code?: string;
+  package?: {
+    id: string;
+    name: string;
+    category: 'Paket Khusus';
+    price: number;
+    duration: string;
+    durationMinutes: number;
+    spots: string;
+    editedPhotos: number;
+    includes: string[];
+    description: string;
+    badge?: string;
+  };
+  message?: string;
+}
+
+export async function validateSpecialPackageCode(code: string): Promise<SpecialPackageValidationResponse> {
+  try {
+    const res = await fetch('/api/paket-khusus/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+    return (await res.json()) as SpecialPackageValidationResponse;
+  } catch {
+    return { valid: false, message: 'Gagal memvalidasi kode paket khusus. Coba lagi.' };
   }
 }
 

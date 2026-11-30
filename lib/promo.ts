@@ -2,6 +2,9 @@ import {
   GoogleConfig,
   ensureOrderSheetsExist,
   getSheetRows,
+  getTodayWib,
+  normalizeExpiryDate,
+  parseIndoNumber,
   updateSheetRange,
 } from './googleApi';
 
@@ -25,41 +28,10 @@ export interface PromoCheckResult {
   message?: string;
 }
 
-function parseNumber(val: string | undefined): number {
-  if (!val) return 0;
-  let s = String(val).trim().replace(/Rp|IDR|%|\s/gi, '');
-  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
-    s = s.replace(/\./g, '').replace(',', '.');
-  } else if (/^\d+(,\d+)$/.test(s)) {
-    s = s.replace(',', '.');
-  } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
-    s = s.replace(/\./g, '');
-  } else {
-    s = s.replace(/[^\d.-]/g, '');
-  }
-  const n = Number(s);
-  return Number.isFinite(n) ? n : 0;
-}
-
-function normalizeExpiryDate(val: string | undefined): string {
-  const s = String(val || '').trim();
-  if (!s) return '';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-  const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
-  if (dmy) {
-    return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
-  }
-  return '';
-}
-
 function normalizeText(val: string | undefined): string {
   return String(val || '')
     .trim()
     .toLowerCase();
-}
-
-function getTodayWib(): string {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
 }
 
 export async function validatePromoInSheet(
@@ -139,13 +111,13 @@ export async function validatePromoInSheet(
     }
   }
 
-  const quota = parseNumber(matchedRow[9]);
-  const usedCount = parseNumber(matchedRow[10]);
+  const quota = parseIndoNumber(matchedRow[9]);
+  const usedCount = parseIndoNumber(matchedRow[10]);
   if (quota > 0 && usedCount >= quota) {
     return { valid: false, message: `Kuota pemakaian kode promo "${cleanCode}" sudah habis.` };
   }
 
-  const minTransaction = parseNumber(matchedRow[7]);
+  const minTransaction = parseIndoNumber(matchedRow[7]);
   if (minTransaction > 0 && input.subtotal < minTransaction) {
     return {
       valid: false,
@@ -154,8 +126,8 @@ export async function validatePromoInSheet(
   }
 
   const discountType = normalizeText(matchedRow[4] || 'nominal');
-  const discountValue = parseNumber(matchedRow[5]);
-  const maxDiscount = parseNumber(matchedRow[6]);
+  const discountValue = parseIndoNumber(matchedRow[5]);
+  const maxDiscount = parseIndoNumber(matchedRow[6]);
 
   if (discountValue <= 0) {
     return { valid: false, message: `Nilai diskon untuk kode "${cleanCode}" belum valid.` };

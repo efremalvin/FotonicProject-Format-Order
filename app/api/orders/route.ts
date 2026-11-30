@@ -10,6 +10,7 @@ import {
 import { OrderSyncPayload } from '@/lib/googleSheets';
 import { syncAllOrdersWithCalendar } from '@/lib/googleSync';
 import { incrementPromoUsage, validatePromoInSheet } from '@/lib/promo';
+import { incrementSpecialPackageUsage, validateSpecialPackageInSheet } from '@/lib/specialPackage';
 import { formatRupiah } from '@/lib/whatsapp';
 
 const SCOPES = [
@@ -53,7 +54,14 @@ export async function POST(req: NextRequest) {
     let appliedPromoCode = '';
     let appliedDiscount = 0;
 
-    if (payload.kodePromo && payload.kodePromo.trim()) {
+    const isSpecialFoto = payload.type === 'foto' && Boolean(payload.specialPackageCode?.trim());
+
+    if (isSpecialFoto && payload.type === 'foto' && payload.specialPackageCode) {
+      const specialRes = await validateSpecialPackageInSheet(config, token, payload.specialPackageCode);
+      if (specialRes.valid && specialRes.rowNumber) {
+        await incrementSpecialPackageUsage(config, token, specialRes.rowNumber, specialRes.currentUsedCount || 0);
+      }
+    } else if (payload.kodePromo && payload.kodePromo.trim()) {
       const subtotal =
         payload.type === 'sewa'
           ? (payload.subtotalTarif ?? payload.tarifTotal)

@@ -4,7 +4,7 @@
 export interface FotoPackage {
   id: string;
   name: string;
-  category: 'Single Packet' | 'Group / Family' | 'Seminar & Sidang';
+  category: 'Single Packet' | 'Group / Family' | 'Seminar & Sidang' | 'Paket Khusus';
   price: number;
   duration: string;
   durationMinutes: number;
@@ -34,6 +34,12 @@ export const FOTO_CATEGORIES = [
     title: 'Seminar & Sidang',
     subtitle: 'Dokumentasi momen Sempro, Semhas, & Sidang Kompre',
     icon: 'Award'
+  },
+  {
+    id: 'Paket Khusus',
+    title: 'Paket Khusus',
+    subtitle: 'Masukkan kode paket khusus dari admin',
+    icon: 'KeyRound'
   }
 ] as const;
 
