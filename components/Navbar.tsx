@@ -14,8 +14,9 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const isHome = pathname === '/';
-  const isSewa = pathname === '/sewa-kamera';
-  const isFoto = pathname === '/jasa-foto';
+  const isSewa = pathname.startsWith('/sewa-kamera');
+  const isFoto = pathname.startsWith('/jasa-foto');
+  const isKalender = pathname.startsWith('/kalender');
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/5 bg-ink/95 sm:bg-ink/80 sm:backdrop-blur-xl">
@@ -51,7 +52,7 @@ export default function Navbar() {
           <Link
             href="/"
             className={`text-xs uppercase tracking-widest transition ${
-              isHome ? 'text-gold font-semibold' : 'text-zinc-400 hover:text-gold'
+              isHome ? 'text-gold font-semibold' : 'text-zinc-400 hover:text-white'
             }`}
           >
             Beranda
@@ -59,7 +60,7 @@ export default function Navbar() {
           <Link
             href="/sewa-kamera"
             className={`text-xs uppercase tracking-widest transition ${
-              isSewa ? 'text-gold font-semibold' : 'text-zinc-400 hover:text-gold'
+              isSewa ? 'text-emerald-400 font-semibold' : 'text-zinc-400 hover:text-emerald-400'
             }`}
           >
             Sewa Kamera
@@ -71,6 +72,14 @@ export default function Navbar() {
             }`}
           >
             Jasa Foto
+          </Link>
+          <Link
+            href="/kalender"
+            className={`text-xs uppercase tracking-widest transition ${
+              isKalender ? 'text-white font-semibold border-b border-white pb-0.5' : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            Kalender
           </Link>
         </div>
 
@@ -100,7 +109,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-gold/50 hover:bg-gold/10 hover:text-white"
+            className="md:hidden flex size-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-zinc-300 transition hover:border-white/40 hover:text-white"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
@@ -115,7 +124,7 @@ export default function Navbar() {
             href="/"
             onClick={() => setMobileMenuOpen(false)}
             className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs uppercase tracking-widest transition ${
-              isHome ? 'text-gold font-semibold bg-white/[0.04]' : 'text-zinc-400 hover:text-gold'
+              isHome ? 'text-gold font-semibold bg-white/[0.04]' : 'text-zinc-400 hover:text-white'
             }`}
           >
             <span>Beranda</span>
@@ -125,21 +134,31 @@ export default function Navbar() {
             href="/sewa-kamera"
             onClick={() => setMobileMenuOpen(false)}
             className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs uppercase tracking-widest transition ${
-              isSewa ? 'text-gold font-semibold bg-white/[0.04]' : 'text-zinc-400 hover:text-gold'
+              isSewa ? 'text-emerald-400 font-semibold bg-emerald-500/10' : 'text-zinc-400 hover:text-emerald-400'
             }`}
           >
             <span>Sewa Kamera &amp; Gear</span>
-            {isSewa && <span className="size-1.5 rounded-full bg-gold" />}
+            {isSewa && <span className="size-1.5 rounded-full bg-emerald-400" />}
           </Link>
           <Link
             href="/jasa-foto"
             onClick={() => setMobileMenuOpen(false)}
             className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs uppercase tracking-widest transition ${
-              isFoto ? 'text-gold font-semibold bg-white/[0.04]' : 'text-zinc-400 hover:text-gold'
+              isFoto ? 'text-gold font-semibold bg-gold/10' : 'text-zinc-400 hover:text-gold'
             }`}
           >
             <span>Jasa Foto &amp; Video</span>
             {isFoto && <span className="size-1.5 rounded-full bg-gold" />}
+          </Link>
+          <Link
+            href="/kalender"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs uppercase tracking-widest transition ${
+              isKalender ? 'text-white font-semibold bg-white/10' : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <span>Kalender Jadwal</span>
+            {isKalender && <span className="size-1.5 rounded-full bg-white" />}
           </Link>
         </div>
       )}

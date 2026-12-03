@@ -21,25 +21,37 @@ export const FOTO_CATEGORIES = [
     id: 'Single Packet',
     title: 'Single Packet',
     subtitle: 'Solo portrait wisudawan & pendamping inti',
-    icon: 'User'
+    icon: 'User',
+    image: '/images/catalog/foto-single.jpg',
+    startingPrice: 100000,
+    summary: 'Cocok untuk foto wisuda personal bersama keluarga inti. Tersedia durasi 30–120 menit.',
   },
   {
     id: 'Group / Family',
     title: 'Group / Family',
     subtitle: 'Sahabat wisuda bareng & rombongan keluarga (Maks 10 org)',
-    icon: 'Users'
+    icon: 'Users',
+    image: '/images/catalog/foto-group.jpg',
+    startingPrice: 250000,
+    summary: 'Sesi foto bareng sahabat atau keluarga besar hingga 10 orang dengan banyak variasi pose.',
   },
   {
     id: 'Seminar & Sidang',
     title: 'Seminar & Sidang',
     subtitle: 'Dokumentasi momen Sempro, Semhas, & Sidang Kompre',
-    icon: 'Award'
+    icon: 'Award',
+    image: '/images/catalog/foto-sidang.jpg',
+    startingPrice: 80000,
+    summary: 'Abadikan momen penting sempro, semhas, atau sidang skripsi bersama dosen & teman.',
   },
   {
     id: 'Paket Khusus',
     title: 'Paket Khusus',
     subtitle: 'Masukkan kode paket khusus dari admin',
-    icon: 'KeyRound'
+    icon: 'KeyRound',
+    image: '/images/catalog/foto-khusus.jpg',
+    startingPrice: 0,
+    summary: 'Punya kode penawaran khusus atau kolaborasi event? Cek detail paketnya lewat kode.',
   }
 ] as const;
 

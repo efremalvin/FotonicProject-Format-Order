@@ -155,6 +155,14 @@ export const PAKET_KHUSUS_HEADERS = [
   'Terpakai',
 ];
 
+export const HARI_LIBUR_HEADERS = [
+  'Tanggal Mulai',
+  'Tanggal Selesai',
+  'Aktif',
+  'Keterangan',
+  'Layanan Terdampak',
+];
+
 export function parseIndoNumber(val: string | undefined): number {
   if (!val) return 0;
   let s = String(val).trim().replace(/Rp|IDR|%|\s/gi, '');
@@ -210,6 +218,7 @@ export async function ensureOrderSheetsExist(config: GoogleConfig, token: string
     { title: 'Jasa Foto', headers: FOTO_HEADERS, statusColIdx: 16 },
     { title: 'Kode Promo', headers: PROMO_HEADERS, statusColIdx: -1 },
     { title: 'Paket Khusus', headers: PAKET_KHUSUS_HEADERS, statusColIdx: -1 },
+    { title: 'Hari Libur', headers: HARI_LIBUR_HEADERS, statusColIdx: -1 },
   ];
 
   const requests: Record<string, unknown>[] = [];
@@ -327,20 +336,12 @@ export async function ensureOrderSheetsExist(config: GoogleConfig, token: string
                         0,
                       ],
                     ]
-                  : tab.title === 'Paket Khusus'
-            ? [
-                {
-                  setDataValidation: {
-                    range: { sheetId, startRowIndex: 1, endRowIndex: 500, startColumnIndex: 1, endColumnIndex: 2 },
-                    rule: {
-                      condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: 'YA' }, { userEnteredValue: 'TIDAK' }] },
-                      showCustomUi: true,
-                      strict: false,
-                    },
-                  },
-                },
-              ]
-            : [tab.headers],
+                  : tab.title === 'Hari Libur'
+                    ? [
+                        tab.headers,
+                        ['2026-12-25', '2026-12-26', 'TIDAK', 'Contoh Hari Libur (Ubah Aktif ke YA untuk mengaktifkan)', 'Semua'],
+                      ]
+                    : [tab.headers],
           }),
         }
       );
@@ -401,7 +402,37 @@ export async function ensureOrderSheetsExist(config: GoogleConfig, token: string
                   },
                 },
               ]
-            : [
+            : tab.title === 'Hari Libur'
+              ? [
+                  {
+                    setDataValidation: {
+                      range: { sheetId, startRowIndex: 1, endRowIndex: 500, startColumnIndex: 2, endColumnIndex: 3 },
+                      rule: {
+                        condition: { type: 'ONE_OF_LIST', values: [{ userEnteredValue: 'YA' }, { userEnteredValue: 'TIDAK' }] },
+                        showCustomUi: true,
+                        strict: false,
+                      },
+                    },
+                  },
+                  {
+                    setDataValidation: {
+                      range: { sheetId, startRowIndex: 1, endRowIndex: 500, startColumnIndex: 4, endColumnIndex: 5 },
+                      rule: {
+                        condition: {
+                          type: 'ONE_OF_LIST',
+                          values: [
+                            { userEnteredValue: 'Semua' },
+                            { userEnteredValue: 'Jasa Foto' },
+                            { userEnteredValue: 'Sewa Kamera' },
+                          ],
+                        },
+                        showCustomUi: true,
+                        strict: false,
+                      },
+                    },
+                  },
+                ]
+              : [
               {
                 setDataValidation: {
                   range: { sheetId, startRowIndex: 1, endRowIndex: 500, startColumnIndex: 1, endColumnIndex: 2 },

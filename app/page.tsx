@@ -7,21 +7,31 @@ const SERVICES = [
     no: '01',
     href: '/sewa-kamera',
     title: 'Sewa Kamera & Gear',
-    desc: 'Mirrorless Nikon Z50 Mark II dengan lensa Viltrox 35mm f/1.7. Durasi 4 jam, setengah hari, atau sehari penuh. Antar gratis ke area kampus Unila.',
+    desc: 'Mirrorless Nikon Z50 Mark II dengan lensa Viltrox 35mm f/1.7. Durasi 4 jam, setengah hari, 1 hari, atau multi-hari. Antar gratis ke area kampus Unila.',
     points: ['Paket komplit, single lens, atau lensa saja', '2 baterai, SD card 32GB, dan tas', 'Jaminan satu identitas asli (KTP / KTM)'],
-    cta: 'Isi formulir sewa',
-    accent: 'text-gold',
-    hover: 'hover:border-gold/50',
+    cta: 'Lihat katalog sewa',
+    accent: 'text-emerald-400',
+    hover: 'hover:border-emerald-500/50',
   },
   {
     no: '02',
     href: '/jasa-foto',
     title: 'Jasa Foto & Video',
-    desc: 'Dokumentasi wisuda, sempro, sidang, dan sesi bersama teman. Semua file RAW dan JPG dikirim lewat Google Drive.',
-    points: ['Paket single, group, dan sidang', 'Edit pilihan sesuai paket', 'Cinematic reels gratis selama promo'],
-    cta: 'Booking sesi foto',
+    desc: 'Dokumentasi wisuda, sempro, sidang, sesi bersama teman, hingga Paket Khusus. Semua file RAW dan JPG dikirim lewat Google Drive.',
+    points: ['Paket single, group, sidang, & paket khusus', 'Edit pilihan sesuai paket', 'Cinematic reels gratis selama promo'],
+    cta: 'Lihat katalog jasa foto',
     accent: 'text-gold',
     hover: 'hover:border-gold/50',
+  },
+  {
+    no: '03',
+    href: '/kalender',
+    title: 'Kalender Jadwal & Libur',
+    desc: 'Cek ketersediaan tanggal sebelum memesan. Lihat jadwal Jasa Foto, Sewa Kamera yang sedang terisi, serta tanggal libur Fotonic.',
+    points: ['Penanda warna: Jasa Foto, Sewa, Libur', 'Sinkronisasi otomatis dari rekap booking resmi', 'Pilih tanggal kosong sebelum mengisi form'],
+    cta: 'Buka kalender',
+    accent: 'text-white',
+    hover: 'hover:border-white/40',
   },
 ];
 
@@ -36,7 +46,7 @@ export default function HomePage() {
           atau butuh fotografer?
         </h1>
         <p className="mt-5 text-sm sm:text-base leading-relaxed text-zinc-400">
-          Pilih salah satu layanan, isi formulirnya, lalu pesanan terkirim langsung ke WhatsApp admin.
+          Pilih katalog layanan, cek jadwal di kalender, isi formulirnya, lalu pesanan terkirim langsung ke WhatsApp admin.
         </p>
       </header>
 

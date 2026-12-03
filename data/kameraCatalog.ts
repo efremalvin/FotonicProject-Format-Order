@@ -6,6 +6,7 @@ export interface KameraPackage {
   name: string;
   category: 'Paket Kamera + Lensa' | 'Lensa Saja';
   badge?: string;
+  image: string;
   description: string;
   includesText: string;
   pricing: {
@@ -23,6 +24,7 @@ export const KAMERA_PACKAGES: KameraPackage[] = [
     name: '1. PAKET KOMPLIT (Best Value!)',
     category: 'Paket Kamera + Lensa',
     badge: 'Best Value 🔥',
+    image: '/images/catalog/camera-komplit.jpg',
     description: 'Bodi Nikon Z50 Mark II + Lensa Kit 16-50mm + Lensa Fix Viltrox 35mm f/1.7',
     includesText: 'Bodi Kamera + 2 Lensa Sekaligus (Sudut Lebar & Bokeh Tajam)',
     pricing: {
@@ -36,6 +38,7 @@ export const KAMERA_PACKAGES: KameraPackage[] = [
     name: '2. PAKET SINGLE LENS',
     category: 'Paket Kamera + Lensa',
     badge: 'Paling Populer',
+    image: '/images/catalog/camera-single.jpg',
     description: 'Bodi Nikon Z50 Mark II + Pilih 1 Lensa (Kit 16-50mm ATAU Viltrox 35mm f/1.7)',
     includesText: 'Bodi Kamera + 1 Lensa Pilihan',
     pricing: {
@@ -54,6 +57,7 @@ export const KAMERA_PACKAGES: KameraPackage[] = [
     name: '3. SEWA LENSA SAJA',
     category: 'Lensa Saja',
     badge: 'Lensa Saja',
+    image: '/images/catalog/lensa-saja.jpg',
     description: 'Viltrox Air 35mm f/1.7 (Nikon Z Mount)',
     includesText: 'Hanya Lensa Viltrox 35mm f/1.7 bagi yang sudah memiliki bodi Nikon Z Mount',
     pricing: {
