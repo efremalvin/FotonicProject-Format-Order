@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Check, X, ArrowRight, Calendar, Clock, MapPin, Palette, KeyRound } from 'lucide-react';
@@ -107,20 +106,10 @@ export default function JasaFotoCatalogPage() {
             className="group text-left bg-stone-900/80 border border-stone-800 hover:border-gold/60 rounded-lg overflow-hidden transition-all flex flex-col justify-between"
           >
             <div>
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-950 border-b border-stone-800">
-                <Image
-                  src={cat.image}
-                  alt={cat.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-stone-950/85 border border-gold/40 text-gold-light">
+              <div className="p-4 space-y-1.5">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-stone-950 border border-gold/40 text-gold-light mb-1">
                   {cat.id === 'Paket Khusus' ? 'Kode Khusus' : 'Jasa Foto'}
                 </span>
-              </div>
-
-              <div className="p-4 space-y-1.5">
                 <h2 className="font-display text-xl text-white group-hover:text-gold-light transition-colors">
                   {cat.title}
                 </h2>
@@ -171,23 +160,21 @@ export default function JasaFotoCatalogPage() {
             className="w-full sm:max-w-lg bg-stone-950 border border-gold/40 rounded-t-xl sm:rounded-xl overflow-hidden max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative h-44 sm:h-48 w-full bg-stone-900 shrink-0">
-              <Image src={activeCategory.image} alt={activeCategory.title} fill className="object-cover" />
-              <button
-                type="button"
-                onClick={() => setActiveCategoryId(null)}
-                aria-label="Tutup popup"
-                className="absolute top-3 right-3 size-8 rounded-full bg-black/75 border border-white/15 text-white flex items-center justify-center hover:bg-black"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
             <div className="p-5 space-y-4 overflow-y-auto">
-              <div>
-                <p className="text-[10px] uppercase tracking-widest text-gold font-semibold">Kategori Layanan</p>
-                <h2 className="font-display text-2xl text-white mt-0.5">{activeCategory.title}</h2>
-                <p className="text-xs text-stone-400 mt-1">{activeCategory.subtitle}</p>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] uppercase tracking-widest text-gold font-semibold">Kategori Layanan</p>
+                  <h2 className="font-display text-2xl text-white mt-0.5">{activeCategory.title}</h2>
+                  <p className="text-xs text-stone-400 mt-1">{activeCategory.subtitle}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveCategoryId(null)}
+                  aria-label="Tutup popup"
+                  className="size-8 rounded-full bg-stone-900 border border-white/15 text-white flex items-center justify-center hover:bg-stone-800 shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
               {activeCategoryId === 'Paket Khusus' ? (

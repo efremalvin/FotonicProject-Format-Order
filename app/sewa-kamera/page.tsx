@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, X, Plus, Minus, ArrowRight, ShieldAlert, Calendar } from 'lucide-react';
@@ -77,23 +76,15 @@ export default function SewaKameraCatalogPage() {
             className="group text-left bg-stone-900/80 border border-stone-800 hover:border-emerald-500/60 rounded-lg overflow-hidden transition-all flex flex-col justify-between"
           >
             <div>
-              <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-950 border-b border-stone-800">
-                <Image
-                  src={pkg.image}
-                  alt={pkg.name}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                {pkg.badge && (
-                  <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-stone-950/85 border border-emerald-500/40 text-emerald-300">
-                    {pkg.badge}
-                  </span>
-                )}
-              </div>
-
               <div className="p-4 sm:p-5 space-y-2">
-                <p className="text-[10px] uppercase tracking-widest text-emerald-400 font-semibold">{pkg.category}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] uppercase tracking-widest text-emerald-400 font-semibold">{pkg.category}</p>
+                  {pkg.badge && (
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-stone-950 border border-emerald-500/40 text-emerald-300">
+                      {pkg.badge}
+                    </span>
+                  )}
+                </div>
                 <h2 className="font-display text-xl text-white group-hover:text-emerald-300 transition-colors">
                   {pkg.name}
                 </h2>
@@ -160,23 +151,21 @@ export default function SewaKameraCatalogPage() {
             className="w-full sm:max-w-lg bg-stone-950 border border-emerald-500/40 rounded-t-xl sm:rounded-xl overflow-hidden max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative h-44 sm:h-52 w-full bg-stone-900 shrink-0">
-              <Image src={activePkg.image} alt={activePkg.name} fill className="object-cover" />
-              <button
-                type="button"
-                onClick={() => setActivePkg(null)}
-                aria-label="Tutup popup"
-                className="absolute top-3 right-3 size-8 rounded-full bg-black/75 border border-white/15 text-white flex items-center justify-center hover:bg-black"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
             <div className="p-5 space-y-4 overflow-y-auto">
-              <div>
-                <p className="text-[10px] uppercase tracking-widest text-emerald-400 font-semibold">{activePkg.category}</p>
-                <h2 className="font-display text-2xl text-white mt-0.5">{activePkg.name}</h2>
-                <p className="text-xs text-stone-400 mt-1 leading-relaxed">{activePkg.description}</p>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] uppercase tracking-widest text-emerald-400 font-semibold">{activePkg.category}</p>
+                  <h2 className="font-display text-2xl text-white mt-0.5">{activePkg.name}</h2>
+                  <p className="text-xs text-stone-400 mt-1 leading-relaxed">{activePkg.description}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActivePkg(null)}
+                  aria-label="Tutup popup"
+                  className="size-8 rounded-full bg-stone-900 border border-white/15 text-white flex items-center justify-center hover:bg-stone-800 shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
               {/* Duration Choice */}
